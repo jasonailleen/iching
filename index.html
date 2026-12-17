@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>易經占筮習易工作室｜大衍之數・焦氏易林・AI 雙軌解卦</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-seal">易</div>
+        <div>
+          <h1>易經占筮習易工作室</h1>
+          <p>大衍之數十八變 ・ 六十四卦白話與經傳 ・ 焦氏易林 4,096 占詩 ・ AI 雙軌解卦與反思引擎 V2.0</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-open-song">六十四卦卦序歌</button>
+        <a class="btn btn-ghost btn-sm" id="header-nlm-link" href="https://gemini.google.com/notebook/902a8752-f866-430f-8edf-962fa465e1f7" target="_blank" rel="noopener">開啟 NotebookLM 易經解析 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="context-bar">
+    <div class="context-inner">
+      <div class="field-group">
+        <label for="input-date">占問日期</label>
+        <input type="date" id="input-date" />
+      </div>
+      <div class="field-group">
+        <label for="input-question">占問事項與背景（愈具體，AI 解卦愈精準）</label>
+        <input type="text" id="input-question" placeholder="例如：評估今年 Q3 是否轉職至新創公司擔任技術主管，目前猶豫團隊穩定度與家庭時間平衡..." />
+      </div>
+      <div class="flex-row">
+        <span class="badge badge-cinnabar" id="current-gua-badge">尚未起卦</span>
+        <button class="btn btn-sm" id="btn-save-record" title="將目前卦象與解卦存入紀錄本">存入紀錄本</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="nav-tabs" aria-label="主要功能選單">
+    <div class="nav-tabs-inner">
+      <button class="tab-btn active" data-tab="tab-yarrow">1. 大衍蓍草占</button>
+      <button class="tab-btn" data-tab="tab-manual">2. 手動設卦與查卦</button>
+      <button class="tab-btn" data-tab="tab-reading">3. 卦象與經傳白話</button>
+      <button class="tab-btn" data-tab="tab-yilin">4. 焦氏易林（4,096）</button>
+      <button class="tab-btn" data-tab="tab-ai">5. AI 雙軌解卦與反思 V2.0</button>
+      <button class="tab-btn" data-tab="tab-history">6. 占卦紀錄本</button>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <!-- TAB 1: 大衍蓍草占 -->
+    <section class="tab-panel active" id="tab-yarrow">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">數位蓍草占（大衍之數十八變）</h2>
+          <div class="flex-row">
+            <button class="btn btn-primary" id="btn-yarrow-step">進行第 1 變（初爻一變）</button>
+            <button class="btn btn-indigo" id="btn-yarrow-instant">一鍵完成十八變起卦</button>
+            <button class="btn" id="btn-yarrow-reset">重新起卦</button>
+          </div>
+        </div>
+        <p class="muted">
+          依循《繫辭傳》「大衍之數五十，其用四十有九」：每爻分二、掛一、揲四、歸奇，經三變定一爻（老陰 6、少陽 7、少陰 8、老陽 9），六爻共十八變；再以天地之數 55 減去六爻總和，推算「宜變之爻」。
+        </p>
+
+        <div class="yarrow-grid" id="yarrow-slots"></div>
+
+        <div id="yarrow-summary" class="classic-block" style="display:none;"></div>
+
+        <details class="mt-2">
+          <summary class="muted" style="cursor:pointer;font-weight:600;">檢視十八變分策揲四明細</summary>
+          <div id="yarrow-log" class="mt-1 muted" style="font-family:var(--font-mono);font-size:0.8rem;white-space:pre-wrap;"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 2: 手動設卦與查卦 -->
+    <section class="tab-panel" id="tab-manual">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">手動設卦（輸入實體起卦結果或指定卦象）</h2>
+          </div>
+
+          <div class="grid-2 mb-1">
+            <div class="field-group">
+              <label for="sel-upper">上卦（外卦）</label>
+              <select id="sel-upper"></select>
+            </div>
+            <div class="field-group">
+              <label for="sel-lower">下卦（內卦）</label>
+              <select id="sel-lower"></select>
+            </div>
+          </div>
+
+          <div class="field-group mb-1">
+            <label for="sel-hex-order">或依六十四卦序速選本卦</label>
+            <select id="sel-hex-order"></select>
+          </div>
+
+          <div class="mt-2">
+            <label style="font-size:0.82rem;font-weight:600;color:var(--ink-muted);display:block;margin-bottom:0.45rem;">
+              設定六爻筮數（由上爻至初爻，設為 9 老陽或 6 老陰即為動爻）
+            </label>
+            <div class="manual-lines" id="manual-lines-editor"></div>
+          </div>
+
+          <div class="flex-row mt-2">
+            <button class="btn btn-primary" id="btn-apply-manual">套用並檢視卦象與經傳</button>
+            <button class="btn" id="btn-clear-moving">清除所有動爻（靜卦）</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">經傳全文關鍵字檢索</h2>
+          </div>
+          <div class="flex-row mb-1">
+            <input type="text" id="input-classic-search" placeholder="輸入關鍵字（多詞以空白分隔，例如：利涉 大川）" style="flex:1;" />
+            <select id="sel-search-mode" style="width:92px;">
+              <option value="AND">AND</option>
+              <option value="OR">OR</option>
+            </select>
+            <button class="btn btn-indigo" id="btn-classic-search">搜尋</button>
+          </div>
+          <div class="flex-row muted" style="font-size:0.8rem;">
+            <label><input type="checkbox" class="scope-cb" value="guaci" checked /> 卦辭</label>
+            <label><input type="checkbox" class="scope-cb" value="tuan" checked /> 彖傳</label>
+            <label><input type="checkbox" class="scope-cb" value="daxiang" checked /> 大象</label>
+            <label><input type="checkbox" class="scope-cb" value="yaoci" checked /> 爻辭</label>
+            <label><input type="checkbox" class="scope-cb" value="xiaoxiang" checked /> 小象</label>
+            <label><input type="checkbox" class="scope-cb" value="xugua" /> 序卦</label>
+            <label><input type="checkbox" class="scope-cb" value="zagua" /> 雜卦</label>
+          </div>
+          <div id="classic-search-results" class="mt-2" style="max-height:420px;overflow-y:auto;">
+            <p class="muted">輸入關鍵字即可檢索六十四卦完整經傳原文。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 卦象與經傳全景 -->
+    <section class="tab-panel" id="tab-reading">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="reading-headline">本卦與變卦全景</h2>
+            <p class="muted" id="reading-subline" style="margin:0.2rem 0 0;"></p>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-primary btn-sm" id="btn-goto-ai">前往 AI 深度解卦 →</button>
+          </div>
+        </div>
+        <div class="grid-6" id="hex-relations-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="yilin-reading-title">《焦氏易林》對應占詩</h2>
+          <div class="flex-row">
+            <button class="btn btn-jade btn-sm" id="btn-explain-yilin-reading">白話精解這首林歌</button>
+            <button class="btn btn-sm" id="btn-copy-yilin">複製占詩</button>
+          </div>
+        </div>
+        <div class="classic-block yilin-highlight">
+          <div class="classic-label" id="yilin-reading-key">本卦之之卦</div>
+          <div class="classic-text" id="yilin-reading-poem"></div>
+        </div>
+        <div id="yilin-reading-plain" class="inline-ai-result" style="display:none;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="detail-hex-title">卦辭與十翼經傳（含白話）</h2>
+            <span class="badge badge-indigo" id="detail-hex-role">檢視中：本卦</span>
+          </div>
+          <div id="detail-hex-classics"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">六爻爻辭、小象傳與爻際關係</h2>
+              <span class="muted" style="font-size:0.78rem;">已離線內建全部 384 爻白話說明（免 API）｜ 紅框：動爻 ｜ 金邊：宜變之爻</span>
+            </div>
+            <button class="btn btn-jade btn-sm" id="btn-explain-moving-lines">白話精解本卦關鍵爻</button>
+          </div>
+          <div id="moving-lines-plain" class="inline-ai-result mb-1" style="display:none;"></div>
+          <div id="detail-hex-lines"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">《繫辭傳》核心名句白話導讀</h2>
+          <span class="muted" style="font-size:0.8rem;">占卦心法與吉凶悔吝判斷原則</span>
+        </div>
+        <div class="xici-grid" id="xici-guide-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 焦氏易林 -->
+    <section class="tab-panel" id="tab-yilin">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">《焦氏易林》指定卦象查詢（64 × 64 = 4,096 首）</h2>
+          </div>
+          <div class="grid-2 mb-1">
+            <div class="field-group">
+              <label for="yilin-sel-ben">本卦</label>
+              <select id="yilin-sel-ben"></select>
+            </div>
+            <div class="field-group">
+              <label for="yilin-sel-zhi">之卦（變卦）</label>
+              <select id="yilin-sel-zhi"></select>
+            </div>
+          </div>
+          <div class="classic-block yilin-highlight mt-2">
+            <div class="classic-label" id="yilin-lookup-key">乾之乾</div>
+            <div class="classic-text" id="yilin-lookup-poem"></div>
+          </div>
+          <div id="yilin-lookup-plain" class="inline-ai-result" style="display:none;"></div>
+          <div class="flex-row mt-1">
+            <button class="btn btn-jade btn-sm" id="btn-explain-yilin-lookup">白話精解這首林歌</button>
+            <button class="btn btn-sm" id="btn-sync-yilin-current">帶入目前占卦的本卦與之卦</button>
+          </div>
+          <p class="muted mt-1" style="font-size:0.8rem;">
+            註：《焦氏易林》共 4,096 首。若已填入 Gemini API Key，按「白話精解」會直接於下方產生白話翻譯與典故解析；若未填金鑰，會自動複製白話精解提示詞，方便貼到免費版 Gemini 或 NotebookLM。
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">《焦氏易林》4,096 首全文檢索</h2>
+          </div>
+          <div class="flex-row mb-1">
+            <input type="text" id="input-yilin-search" placeholder="輸入詩文字詞（例如：鳳凰、南山、利市、大福）" style="flex:1;" />
+            <button class="btn btn-indigo" id="btn-yilin-search">檢索</button>
+          </div>
+          <div id="yilin-search-results" class="mt-2" style="max-height:420px;overflow-y:auto;">
+            <p class="muted">支援輸入多個關鍵字（空白分隔），即時檢索 4,096 首四言林歌。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AI 雙軌解卦與反思 V2.0 -->
+    <section class="tab-panel" id="tab-ai">
+      <!-- 雙軌選擇說明 -->
+      <div class="track-guide">
+        <div class="track-guide-card track-a">
+          <h3><span class="badge badge-jade">軌道 A</span> 站內直連 Gemini API（簡單解釋・快速上手）</h3>
+          <p><strong>要參考簡單的解釋、白話翻譯或日常快看，請走軌道 A。</strong>僅依經傳原文、《焦氏易林》與模型內建知識推演，站內一鍵完成、免切換視窗（需於 Google AI Studio 免費申請 API Key，金鑰僅存於你自己的瀏覽器本機）。</p>
+        </div>
+        <div class="track-guide-card track-b">
+          <h3><span class="badge badge-cinnabar">軌道 B</span> NotebookLM《易經解析》（詳細參考體系・深度解卦）</h3>
+          <p><strong>要嚴格參考完整講義與 17 份書稿體系（如劉君祖系列），必須走軌道 B。</strong>一鍵複製提示詞前往 NotebookLM 解卦，再把結果<strong>反貼回下方欄位</strong>，即可接續反思並一鍵匯出 Notion 折疊報告。</p>
+        </div>
+      </div>
+
+      <!-- 軌道 A：站內直連 Gemini API -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">軌道 A：站內直連 Gemini API（簡單解釋・BYOK 安全模式）</h2>
+            <p class="muted" style="margin:0.15rem 0 0;">
+              API Key 僅存於你自己的瀏覽器本機（localStorage），絕不會上傳至 GitHub。可於 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 免費申請（Free Tier 免綁信用卡）。
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3 mb-1">
+          <div class="field-group">
+            <label for="input-api-key">Gemini API Key</label>
+            <input type="password" id="input-api-key" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label for="sel-gemini-model">模型選擇</label>
+            <select id="sel-gemini-model">
+              <option value="gemini-3.8-flash" selected>gemini-3.8-flash（免費額度・推薦）</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（免費額度・最快速）</option>
+              <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview（付費・深度推理）</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash（舊版相容）</option>
+            </select>
+          </div>
+          <div class="flex-row" style="align-self:end;">
+            <button class="btn btn-sm" id="btn-save-apikey">儲存金鑰</button>
+            <button class="btn btn-sm" id="btn-clear-apikey">清除金鑰</button>
+          </div>
+        </div>
+
+        <div class="flex-row mt-2">
+          <button class="btn btn-jade" id="btn-run-stage1">軌道 A 一鍵執行：站內 AI 簡單解卦</button>
+          <span id="stage1-status" class="muted"></span>
+        </div>
+      </div>
+
+      <!-- 軌道 B：NotebookLM 完整筆記體系 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">軌道 B：NotebookLM《易經解析》完整體系解卦與結果反貼</h2>
+            <p class="muted" style="margin:0.15rem 0 0;">自動帶入日期、問事背景、卦象經傳、《焦氏易林》與提示詞；貼到 NotebookLM 解卦後，將結果反貼回下方即可整合匯出至 Notion。</p>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-primary" id="btn-copy-stage1">1. 複製解卦提示詞</button>
+            <a class="btn btn-indigo" id="btn-open-nlm" href="https://gemini.google.com/notebook/902a8752-f866-430f-8edf-962fa465e1f7" target="_blank" rel="noopener">2. 開啟 NotebookLM 易經解析 ↗</a>
+          </div>
+        </div>
+
+        <details class="mb-1">
+          <summary class="muted" style="cursor:pointer;font-size:0.84rem;font-weight:600;">預覽自動組裝之完整提示詞（點擊展開）</summary>
+          <textarea id="stage1-assembled-preview" class="prompt-preview mt-1" readonly></textarea>
+        </details>
+
+        <div class="field-group mt-2">
+          <label for="stage1-raw-editor">3. 將 NotebookLM（軌道 B）的解卦結果反貼於此（可直接接續反思與匯出 Notion）：</label>
+          <textarea id="stage1-raw-editor" class="prompt-preview" style="min-height:150px;" placeholder="把 NotebookLM 產出的完整解卦文字貼在這裡，再點下方「套用為目前原解」..."></textarea>
+        </div>
+        <div class="flex-row mt-1">
+          <button class="btn btn-primary btn-sm" id="btn-apply-raw-stage1">套用為目前原解（更新預覽與匯出）</button>
+          <button class="btn btn-sm" id="btn-copy-stage2-prompt">複製第二階段「反思引擎 V2.0」完整提示詞</button>
+        </div>
+      </div>
+
+      <!-- 統一解卦報告檢視與 Notion 匯出區 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">目前解卦報告預覽與 Notion 匯出</h2>
+            <p class="muted" style="margin:0.15rem 0 0;">無論來自軌道 A（站內 API）或軌道 B（NotebookLM 反貼），皆會整合卦象經傳、白話重點、焦氏易林、原解與反思紀錄。</p>
+          </div>
+          <span class="badge badge-neutral" id="stage1-source-badge">尚無原解</span>
+        </div>
+
+        <div id="stage1-rendered" class="ai-output">
+          <p class="muted">尚未產生或貼入解卦報告。請從上方選擇「軌道 A 站內執行」或「軌道 B 反貼 NotebookLM 結果」。</p>
+        </div>
+
+        <!-- 方案 1：一鍵直寫 Notion 資料庫 -->
+        <div class="card mt-2" style="background:var(--bg-paper);margin-bottom:0.75rem;box-shadow:none;">
+          <div class="card-header" style="margin-bottom:0.7rem;padding-bottom:0.45rem;">
+            <div>
+              <h3 class="card-title" style="font-size:1rem;">方案 1：一鍵直寫 Notion 資料庫（自動填滿 7 個欄位＋原生 Toggle 折疊）</h3>
+              <p class="muted" style="margin:0.15rem 0 0;font-size:0.8rem;">自動對齊你的 Notion 欄位：卦名、日期、標籤、之卦、總結、動爻、宜變之爻(宜爻)。設定步驟請見資料夾內 <code>notion-bridge/Notion串接設定教學.md</code>。</p>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-1">
+            <div class="field-group">
+              <label for="input-notion-title">Notion 頁面標題（留空自動以日期＋問事主旨命名）</label>
+              <input type="text" id="input-notion-title" placeholder="例如：2026-11-28 台南市長選舉（火澤睽→火澤睽）" />
+            </div>
+            <div class="field-group">
+              <label for="input-notion-tags">標籤（對應「標籤」欄位，多個請用逗號或空白分隔）</label>
+              <input type="text" id="input-notion-tags" placeholder="例如：政治, 決策, 投資" />
+            </div>
+          </div>
+
+          <div class="field-group mb-1">
+            <label for="input-notion-summary">總結（對應「總結」欄位；留空將自動擷取解卦報告之綜合結論）</label>
+            <textarea id="input-notion-summary" rows="2" placeholder="可自填一句核心定調，或留空讓系統自動擷取解卦報告的結論摘要..."></textarea>
+          </div>
+
+          <details class="mb-1" id="notion-bridge-settings">
+            <summary class="muted" style="cursor:pointer;font-size:0.82rem;font-weight:600;">設定 Google Apps Script 橋接網址與驗證碼（僅存於本機瀏覽器）</summary>
+            <div class="grid-3 mt-1">
+              <div class="field-group" style="grid-column:span 2;">
+                <label for="input-gas-url">GAS 網頁應用程式網址（結尾為 /exec）</label>
+                <input type="text" id="input-gas-url" placeholder="https://script.google.com/macros/s/xxxxxx/exec" />
+              </div>
+              <div class="field-group">
+                <label for="input-gas-secret">安全驗證碼（BRIDGE_SECRET）</label>
+                <input type="password" id="input-gas-secret" placeholder="預設 iching2026" />
+              </div>
+            </div>
+            <div class="flex-row mt-1">
+              <button class="btn btn-sm" id="btn-save-gas">儲存橋接設定</button>
+              <button class="btn btn-sm" id="btn-clear-gas">清除橋接設定</button>
+            </div>
+          </details>
+
+          <div class="flex-row mt-2">
+            <button class="btn btn-primary" id="btn-push-notion">一鍵直寫 Notion 資料庫</button>
+            <span id="notion-push-status" class="muted"></span>
+          </div>
+        </div>
+
+        <div class="export-bar">
+          <strong style="font-size:0.86rem;color:var(--ink);">備用匯出方式（免設定橋接）：</strong>
+          <button class="btn btn-primary btn-sm" id="btn-copy-notion">一鍵複製 Notion 排版（貼上後可轉 Toggle 標題）</button>
+          <button class="btn btn-indigo btn-sm" id="btn-export-notion-toggle">下載 Notion Toggle 專用檔 (.md 匯入即折疊)</button>
+          <button class="btn btn-jade btn-sm" id="btn-export-md">下載標準完整報告 (.md)</button>
+        </div>
+        <p class="muted mt-1" style="font-size:0.78rem;">
+          Notion 操作提示：① 按「一鍵複製 Notion 排版」直接貼上 Notion 後，每個主段落都是獨立 H2／H3 標題，點標題左側 <code>⋮⋮</code> → <strong>Turn into → Toggle heading</strong> 即可自由折收；② 若希望匯入後自動全部折疊，請下載「Notion Toggle 專用檔 (.md)」，再於 Notion 右上角 <code>⋯</code> → <strong>Import → Markdown</strong> 匯入。
+        </p>
+      </div>
+
+      <!-- Stage 2: Reflection Engine V2.0 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">第二階段：易經解卦反思引擎 V2.0</h2>
+            <p class="muted" style="margin:0.15rem 0 0;">可針對軌道 A 或軌道 B 反貼回來的原解進行檢視：直說原解好在哪裡、哪一步推得太遠、現實局勢與最強反方。</p>
+          </div>
+          <button class="btn btn-sm" id="btn-reset-reflection">重設反思對話</button>
+        </div>
+
+        <div class="mode-pills" id="reflection-mode-pills">
+          <button class="mode-pill" data-mode="G">G 自動推薦</button>
+          <button class="mode-pill" data-mode="A">A 精簡反思 (300–500字)</button>
+          <button class="mode-pill" data-mode="B">B 標準反思 (600–900字)</button>
+          <button class="mode-pill" data-mode="C">C 深度反思 (1500–2500字)</button>
+          <button class="mode-pill" data-mode="D">D 觀心反思</button>
+          <button class="mode-pill" data-mode="E">E 挑戰解卦</button>
+          <button class="mode-pill" data-mode="F">F 對話探索（一問一答）</button>
+        </div>
+        <span id="stage2-status" class="muted"></span>
+
+        <div id="reflection-thread" class="chat-thread"></div>
+
+        <div class="flex-row mt-2">
+          <input type="text" id="input-reflection-followup" placeholder="輸入追問、選擇後續選項編號，或於 F 模式輸入「收束」..." style="flex:1;" />
+          <button class="btn btn-indigo" id="btn-send-followup">送出追問</button>
+        </div>
+      </div>
+
+      <!-- Editable Prompt Templates -->
+      <div class="card">
+        <details>
+          <summary class="card-title" style="cursor:pointer;">檢視／自訂內建提示詞模板（第一階段解卦 &amp; 第二階段反思 V2.0）</summary>
+          <div class="mt-2">
+            <div class="field-group mb-1">
+              <label for="tpl-stage1">第一階段「易經大師」提示詞模板（支援變數：<code>{{date}}</code> <code>{{question}}</code> <code>{{ben_gua}}</code> <code>{{zhi_gua}}</code> <code>{{moving_lines}}</code> <code>{{yi_bian}}</code> <code>{{yilin_poem}}</code> 等）</label>
+              <textarea id="tpl-stage1" class="prompt-preview"></textarea>
+            </div>
+            <div class="field-group mt-2 mb-1">
+              <label for="tpl-stage2">第二階段「易經解卦反思引擎 V2.0」系統提示詞</label>
+              <textarea id="tpl-stage2" class="prompt-preview"></textarea>
+            </div>
+            <div class="flex-row mt-2">
+              <button class="btn btn-indigo btn-sm" id="btn-save-templates">儲存自訂提示詞</button>
+              <button class="btn btn-sm" id="btn-reset-templates">還原預設提示詞</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 6: 占卦紀錄本 -->
+    <section class="tab-panel" id="tab-history">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">占卦紀錄本（本機瀏覽器儲存）</h2>
+          <div class="flex-row">
+            <button class="btn btn-sm" id="btn-export-all-json">匯出全部紀錄 (.json)</button>
+            <button class="btn btn-sm" id="btn-clear-history">清空全部紀錄</button>
+          </div>
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: 六十四卦卦序歌 -->
+  <div class="modal-backdrop" id="modal-song">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title">朱熹《周易・卦序歌》</h3>
+        <button class="btn btn-sm" id="btn-close-song">關閉</button>
+      </div>
+      <div class="classic-block">
+        <div class="classic-label">上經三十卦</div>
+        <div class="classic-text">
+          乾坤屯蒙需訟師，比小畜兮履泰否，<br />
+          同人大有謙豫隨，蠱臨觀兮噬嗑賁，<br />
+          剝復无妄大畜頤，大過坎離三十備。
+        </div>
+      </div>
+      <div class="classic-block">
+        <div class="classic-label">下經三十四卦</div>
+        <div class="classic-text">
+          咸恆遯兮及大壯，晉與明夷家人睽，<br />
+          蹇解損益夬姤萃，升困井革鼎震繼，<br />
+          艮漸歸妹豐旅巽，兌渙節兮中孚至，<br />
+          小過既濟兼未濟，是為下經三十四。
+        </div>
+      </div>
+      <div class="classic-block">
+        <div class="classic-label">八卦取象歌訣</div>
+        <div class="classic-text">
+          乾三連（☰ 天），坤六斷（☷ 地），震仰盂（☳ 雷），艮覆盌（☶ 山），<br />
+          離中虛（☲ 火），坎中滿（☵ 水），兌上缺（☱ 澤），巽下斷（☴ 風）。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 直接載入 JS 資料檔：支援直接雙擊 index.html 用 Chrome 開啟，免開伺服器 -->
+  <script src="data/iching_64.js"></script>
+  <script src="data/yilin_4096.js"></script>
+  <script src="data/prompts.js"></script>
+  <script src="data/iching_vernacular.js"></script>
+  <script src="data/iching_yao_plain_1.js"></script>
+  <script src="data/iching_yao_plain_2.js"></script>
+  <script src="js/iching-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
