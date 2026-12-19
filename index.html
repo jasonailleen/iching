@@ -255,8 +255,8 @@
       <!-- 雙軌選擇說明 -->
       <div class="track-guide">
         <div class="track-guide-card track-a">
-          <h3><span class="badge badge-jade">軌道 A</span> 站內直連 Gemini API（簡單解釋・快速上手）</h3>
-          <p><strong>要參考簡單的解釋、白話翻譯或日常快看，請走軌道 A。</strong>僅依經傳原文、《焦氏易林》與模型內建知識推演，站內一鍵完成、免切換視窗（需於 Google AI Studio 免費申請 API Key，金鑰僅存於你自己的瀏覽器本機）。</p>
+          <h3><span class="badge badge-jade">軌道 A</span> 站內直連 Gemini API（可掛載專屬書庫・一條龍）</h3>
+          <p><strong>要參考簡單的解釋、白話翻譯或日常快看，請走軌道 A。</strong>未掛載知識庫時可快速簡單解卦；<strong>掛載下方「專屬知識庫（File Search）」上傳你的易經書稿後，軌道 A 也能直接檢索書庫、附帶引用來源並一鍵直寫 Notion</strong>（金鑰與書庫 ID 僅存本機瀏覽器）。</p>
         </div>
         <div class="track-guide-card track-b">
           <h3><span class="badge badge-cinnabar">軌道 B</span> NotebookLM《易經解析》（詳細參考體系・深度解卦）</h3>
@@ -295,8 +295,54 @@
           </div>
         </div>
 
+        <!-- V5 新增：Gemini File Search 專屬知識庫掛載與上傳面板 -->
+        <details class="mt-2" id="kb-manager-details" style="background:var(--bg-paper);border:1px solid var(--border);border-radius:8px;padding:0.75rem 0.95rem;">
+          <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;color:var(--indigo);">
+            📚 專屬易經知識庫掛載（Gemini File Search｜免費 1 GB・永久保存・僅你的 API Key 可讀）
+          </summary>
+
+          <p class="muted mt-1" style="font-size:0.8rem;">
+            把你的易經 PDF／DOCX／TXT／Markdown 書稿上傳至 Google 託管的 File Search Store，軌道 A 解卦時就會自動檢索你的專屬書庫（完全不經由 GitHub，別人也無法存取）。
+          </p>
+
+          <div class="grid-3 mt-1">
+            <div class="field-group" style="grid-column:span 2;">
+              <label for="input-kb-store-id">File Search Store ID（例：<code>fileSearchStores/iching-...</code>）</label>
+              <input type="text" id="input-kb-store-id" placeholder="點右側「建立新知識庫」或「讀取既有知識庫」自動填入" />
+            </div>
+            <div class="flex-row" style="align-self:end;">
+              <button class="btn btn-indigo btn-sm" id="btn-kb-create">建立新知識庫</button>
+              <button class="btn btn-sm" id="btn-kb-list">讀取既有列表</button>
+            </div>
+          </div>
+
+          <div id="kb-stores-picker" class="mt-1" style="display:none;"></div>
+
+          <div class="flex-row mt-1">
+            <label style="font-size:0.84rem;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="cb-use-kb" checked /> 軌道 A 解卦時啟用此專屬知識庫（自動檢索書稿並顯示引用來源）
+            </label>
+            <button class="btn btn-sm" id="btn-kb-save">儲存 Store ID</button>
+            <button class="btn btn-sm" id="btn-kb-clear">清除</button>
+          </div>
+
+          <div style="border-top:1px dashed var(--border-strong);margin-top:0.8rem;padding-top:0.75rem;">
+            <label style="font-size:0.82rem;font-weight:600;color:var(--ink-muted);display:block;margin-bottom:0.4rem;">
+              批次上傳易經來源檔（支援 PDF、DOCX、TXT、MD；單檔上限 100 MB）
+            </label>
+            <div class="flex-row">
+              <input type="file" id="input-kb-files" multiple accept=".pdf,.docx,.txt,.md,.json,.csv" style="flex:1;padding:0.35rem;" />
+              <button class="btn btn-primary btn-sm" id="btn-kb-upload">上傳並建立索引</button>
+              <button class="btn btn-sm" id="btn-kb-refresh-docs">重新整理文件清單</button>
+            </div>
+            <div id="kb-upload-status" class="muted mt-1" style="font-size:0.82rem;"></div>
+            <div id="kb-docs-list" class="mt-1" style="max-height:200px;overflow-y:auto;"></div>
+          </div>
+        </details>
+
         <div class="flex-row mt-2">
-          <button class="btn btn-jade" id="btn-run-stage1">軌道 A 一鍵執行：站內 AI 簡單解卦</button>
+          <button class="btn btn-jade" id="btn-run-stage1">軌道 A 一鍵執行：站內 AI 解卦</button>
+          <span class="badge badge-neutral" id="kb-active-badge">未掛載知識庫（通用模式）</span>
           <span id="stage1-status" class="muted"></span>
         </div>
       </div>
